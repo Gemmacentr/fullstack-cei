@@ -1,0 +1,88 @@
+GET  http://localhost:8000/bologna_parvenza/users
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjZiMDJjMTI3YWZiNjI1Nzc2Njk1YWMzNSIsImlhdCI6MTc5NTM0MjY5OH0.nkc-xhFC4xVTr1BYV2tIp1wofcWGrkuAzWyV1mWaMEE
+###
+GET  http://localhost:8000/bologna_parvenza/events
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjZiMDJjMTI3YWZiNjI1Nzc2Njk1YWMzNSIsImlhdCI6MTc5NTM0MjY5OH0.nkc-xhFC4xVTr1BYV2tIp1wofcWGrkuAzWyV1mWaMEE
+
+###
+GET  http://localhost:8000/bologna_parvenza/events12312
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjZiMDJjMTI3YWZiNjI1Nzc2Njk1YWMzNSIsImlhdCI6MTc5NTM0MjY5OH0.nkc-xhFC4xVTr1BYV2tIp1wofcWGrkuAzWyV1mWaMEE
+
+
+###
+GET  http://localhost:8000/bologna_parvenza/events/6718b3a4d5e6f7a8b9c0d003
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjZiMDJjMTI3YWZiNjI1Nzc2Njk1YWMzNSIsImlhdCI6MTc5NTM0MjY5OH0.nkc-xhFC4xVTr1BYV2tIp1wofcWGrkuAzWyV1mWaMEE
+
+
+###
+PUT http://localhost:8000/bologna_parvenza/users/6718a1f2c3d4e5f6a7b8c902
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjZiMDJjMTI3YWZiNjI1Nzc2Njk1YWMzNSIsImlhdCI6MTc5NTM0MjY5OH0.nkc-xhFC4xVTr1BYV2tIp1wofcWGrkuAzWyV1mWaMEE
+
+  {
+    "name": "Giuseppe Franco",
+    "email": "giuse@live.it"
+   
+  }
+
+
+###
+PUT http://localhost:8000/bologna_parvenza/events/6718b3a4d5e6f7a8b9a0d003
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjZiMDJjMTI3YWZiNjI1Nzc2Njk1YWMzNSIsImlhdCI6MTc5NTM0MjY5OH0.nkc-xhFC4xVTr1BYV2tIp1wofcWGrkuAzWyV1mWaMEE
+
+  {
+    "title": "Evento serio122",
+    "category": "Evento di cibo",
+    "startDate": "2026-11-15T19:00:00.000+00:00",
+    "address": "via Fondazza 40",
+    "description": "bell'evento!"
+  }
+
+###
+DELETE http://localhost:8000/bologna_parvenza/users/6b02cb7d43ecb1ac7ca45eb4
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjZiMDJjMTI3YWZiNjI1Nzc2Njk1YWMzNSIsImlhdCI6MTc5NTM0MjY5OH0.nkc-xhFC4xVTr1BYV2tIp1wofcWGrkuAzWyV1mWaMEE
+
+
+###
+DELETE http://localhost:8000/bologna_parvenza/events/6718b3a4d5e6f7a8b9c0d012
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjZiMDJjMTI3YWZiNjI1Nzc2Njk1YWMzNSIsImlhdCI6MTc5NTM0MjY5OH0.nkc-xhFC4xVTr1BYV2tIp1wofcWGrkuAzWyV1mWaMEE
+
+
+###
+POST http://localhost:8000/bologna_parvenza/event
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjZiMDJjMTI3YWZiNjI1Nzc2Njk1YWMzNSIsImlhdCI6MTc5NTM0MjY5OH0.nkc-xhFC4xVTr1BYV2tIp1wofcWGrkuAzWyV1mWaMEE
+
+  {
+    "title": "Evento 12",
+    "category": "",
+    "startDate": "",
+    "address": "",
+    "description": ""
+  }
+  
+
+###
+POST http://localhost:8000/bologna_parvenza/user
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjZiMDJjMTI3YWZiNjI1Nzc2Njk1YWMzNSIsImlhdCI6MTc5NTM0MjY5OH0.nkc-xhFC4xVTr1BYV2tIp1wofcWGrkuAzWyV1mWaMEE
+
+  {
+    "name": "Giuseppe",
+    "email": "giuseppe@live.it",
+    "password": "prova1234"
+    
+  }
+
+
+###
+POST http://localhost:8000/bologna_parvenza/login
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjZiMDJjMTI3YWZiNjI1Nzc2Njk1YWMzNSIsImlhdCI6MTc5NTM0MjY5OH0.nkc-xhFC4xVTr1BYV2tIp1wofcWGrkuAzWyV1mWaMEE
+
+  {
+    "email": "giuseppe@live.it",
+    "password": "prova1234"
+  }
+  
