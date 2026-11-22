@@ -14,6 +14,7 @@ Agenda web con los eventos de Bologna semana a semana, creada a partir de la com
 | `design/` | Diseño de la interfaz (Google Stitch) |
 | `data/schema/` | Modelo de datos (PEC 1): campos, tipos, obligatorios y relaciones |
 | `data/seed/` | Datos de prueba cargados en MongoDB Atlas (PEC 2) |
+| `backend/` | API REST con Node.js, Express y MongoDB Atlas (PEC 3) |
 
 ## PEC 1 – Investigación, diseño y arquitectura de datos
 
@@ -76,3 +77,83 @@ La contraseña real no se publica: en la PEC 3 irá en un archivo `.env` excluid
 | Colección `events` | Colección `users` |
 | --- | --- |
 | ![events](docs/pec2/atlas-events.png) | ![users](docs/pec2/atlas-users.png) |
+
+## PEC 3 – API REST con Node.js y Express
+
+API RESTful sobre la base de datos de la PEC 2, conectada a MongoDB Atlas y desplegada en Vercel.
+
+- **Código:** [backend/](backend/)
+- **API desplegada:** https://bolognaparvenzavercel.vercel.app
+- **Pruebas:** [backend/requests.http](backend/requests.http) (REST Client) · [backend/bologna_parvenza.postman.json](backend/bologna_parvenza.postman.json) (Postman / Thunder Client)
+
+### Estructura
+
+| Archivo | Contenido |
+| --- | --- |
+| `index.js` | Servidor Express: rutas, middleware de autorización (JWT) y middlewares de error 400 / 404 / 500 |
+| `db.js` | Conexión a MongoDB Atlas y funciones de consulta, creación, modificación y borrado |
+| `.env.example` | Variables de entorno necesarias (sin valores reales) |
+| `requests.http` / `bologna_parvenza.postman.json` | Pruebas de todos los endpoints |
+
+### Modelos
+
+| Colección | Campos |
+| --- | --- |
+| `users` | `name`, `email`, `password` (cifrada con bcrypt) |
+| `events` | `title`, `category`, `description`, `startDate`, `address`, `event` (id del usuario que lo crea) |
+
+### Endpoints
+
+Base: `/bologna_parvenza`. Todas las rutas, salvo el login, necesitan el header `Authorization: Bearer <token>`.
+
+| Método | Ruta | Qué hace |
+| --- | --- | --- |
+| POST | `/login` | Login con email y contraseña. Devuelve un token JWT |
+| GET | `/users` | Obtener todos los usuarios |
+| POST | `/user` | Crear un usuario (contraseña cifrada con bcrypt) |
+| PUT | `/users/:id` | Actualizar un usuario |
+| DELETE | `/users/:id` | Eliminar un usuario |
+| GET | `/events` | Obtener todos los eventos |
+| GET | `/events/:id` | Obtener un evento concreto |
+| POST | `/event` | Crear un evento |
+| PUT | `/events/:id` | Actualizar un evento |
+| DELETE | `/events/:id` | Eliminar un evento |
+
+**Respuestas:** todas en JSON. `201` al crear, `204` al actualizar o eliminar, `400` si la petición no es válida, `401` sin token o con credenciales incorrectas, `404` si la ruta o el documento no existen y `500` si hay un error en el servidor.
+
+### Flujo de la API
+
+```mermaid
+flowchart LR
+    C[Cliente] --> L[POST /login]
+    L -->|token JWT| C
+    C -->|Bearer token| A{autorizar}
+    A -->|token no válido| E401[401]
+    A -->|token válido| R[Rutas users / events]
+    R --> D[(MongoDB Atlas)]
+    D --> R
+    R -->|JSON| C
+    R -->|error| E[Middleware 400 / 500]
+    C -->|ruta inexistente| N[Middleware 404]
+```
+
+### Instalación y ejecución en local
+
+```bash
+cd backend
+npm install
+cp .env.example .env   # y rellenar los valores reales
+npm run dev            # o npm start
+```
+
+### Variables de entorno
+
+| Variable | Descripción |
+| --- | --- |
+| `MONGO_URL` | Cadena de conexión de MongoDB Atlas |
+| `SECRET` | Clave para firmar los tokens JWT |
+| `PORT` | Puerto del servidor en local (por ejemplo `8000`) |
+
+### Despliegue en Vercel
+
+Proyecto subido a Vercel directamente desde la carpeta (Vercel Drop), con `MONGO_URL` y `SECRET` configuradas en *Environment Variables*. En MongoDB Atlas, *Network Access* permite el acceso desde cualquier IP (`0.0.0.0/0`), necesario porque las IP de Vercel cambian.
