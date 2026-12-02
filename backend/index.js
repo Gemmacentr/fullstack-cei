@@ -19,37 +19,6 @@ dotenv.config();
 const server = express();
 server.use(cors());
 server.use(express.json());
-server.post("/bologna_parvenza/login", async (req, response, next) => {
-  let { email, password } = req.body;
-  if (email == undefined || password == undefined) {
-    return next(true);
-  }
-  try {
-    let baseUser = await login(email);
-    if (!baseUser) {
-      return response.sendStatus(401);
-    }
-    let valido = await bcrypt.compare(password.toString(), baseUser.password);
-    if (!valido) {
-      return response.sendStatus(403);
-    }
-    let token = jwt.sign({ id: baseUser._id }, process.env.SECRET);
-    response.json({ token });
-  } catch (e) {
-    response.status(500);
-    response.json({ e: "error" });
-  }
-});
-server.use(autorizar);
-server.get("/bologna_parvenza/users", async (req, response) => {
-  try {
-    let users = await getUsers();
-    return response.json(users);
-  } catch (e) {
-    response.status(500);
-    response.json({ error: "error nel server" });
-  }
-});
 
 server.get("/bologna_parvenza/events", async (req, response) => {
   try {
@@ -73,6 +42,39 @@ server.get("/bologna_parvenza/events/:id", async (req, response, next) => {
     response.status(404).json({ error: "Evento no encontrado" });
   } catch (e) {
     response.status(500).json({ error: "error nel server" });
+  }
+});
+
+server.post("/bologna_parvenza/login", async (req, response, next) => {
+  let { email, password } = req.body;
+  if (email == undefined || password == undefined) {
+    return next(true);
+  }
+  try {
+    let baseUser = await login(email);
+    if (!baseUser) {
+      return response.sendStatus(401);
+    }
+    let valido = await bcrypt.compare(password.toString(), baseUser.password);
+    if (!valido) {
+      return response.sendStatus(403);
+    }
+    let token = jwt.sign({ id: baseUser._id }, process.env.SECRET);
+    response.json({ token });
+  } catch (e) {
+    response.status(500);
+    response.json({ e: "error" });
+  }
+});
+server.use(autorizar);
+
+server.get("/bologna_parvenza/users", async (req, response) => {
+  try {
+    let users = await getUsers();
+    return response.json(users);
+  } catch (e) {
+    response.status(500);
+    response.json({ error: "error nel server" });
   }
 });
 server.put("/bologna_parvenza/users/:id", async (req, response, next) => {
@@ -142,30 +144,42 @@ server.put("/bologna_parvenza/events/:id", async (req, response, next) => {
     response.sendStatus(404);
   } catch (e) {
     response.status(500);
+    response.json({ error: "error nel server" });
   }
 });
-server.post("/bologna_parvenza/event", async (req, response) => {
+server.post("/bologna_parvenza/event", async (req, response, next) => {
   let { title, category, description, startDate, address } = req.body;
-
+  if (
+    title == undefined ||
+    category == undefined ||
+    description == undefined ||
+    startDate == undefined ||
+    address == undefined
+  ) {
+    return next(true);
+  }
   try {
-    let event = req.id;
+    let organizer = req.id;
     let id = await newEvent({
       title,
       category,
       description,
       startDate,
       address,
-      event,
+      organizer,
     });
     response.status(201);
     response.json({ id });
   } catch (e) {
     response.status(500);
+    response.json({ error: "error nel server" });
   }
 });
-server.post("/bologna_parvenza/user", async (req, response) => {
+server.post("/bologna_parvenza/user", async (req, response, next) => {
   let { name, email, password } = req.body;
-
+  if (name == undefined || email == undefined || password == undefined) {
+    return next(true);
+  }
   try {
     let hash = await bcrypt.hash(password, 10);
     let id = await newUser({ name, email, password: hash });
@@ -189,6 +203,7 @@ server.delete("/bologna_parvenza/users/:id", async (req, response, next) => {
     response.sendStatus(404);
   } catch (e) {
     response.status(500);
+    response.json({ error: "error nel server" });
   }
 });
 
@@ -205,6 +220,7 @@ server.delete("/bologna_parvenza/events/:id", async (req, response, next) => {
     response.sendStatus(404);
   } catch (e) {
     response.status(500);
+    response.json({ error: "error nel server" });
   }
 });
 function autorizar(req, resp, next) {

@@ -2,11 +2,11 @@ GET  http://localhost:8000/bologna_parvenza/users
 Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjZiMDJjMTI3YWZiNjI1Nzc2Njk1YWMzNSIsImlhdCI6MTc5NTM0MjY5OH0.nkc-xhFC4xVTr1BYV2tIp1wofcWGrkuAzWyV1mWaMEE
 ###
 GET  http://localhost:8000/bologna_parvenza/events
-Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjZiMDJjMTI3YWZiNjI1Nzc2Njk1YWMzNSIsImlhdCI6MTc5NTM0MjY5OH0.nkc-xhFC4xVTr1BYV2tIp1wofcWGrkuAzWyV1mWaMEE
+
 
 ###
-GET  http://localhost:8000/bologna_parvenza/events12312
-Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjZiMDJjMTI3YWZiNjI1Nzc2Njk1YWMzNSIsImlhdCI6MTc5NTM0MjY5OH0.nkc-xhFC4xVTr1BYV2tIp1wofcWGrkuAzWyV1mWaMEE
+GET  http://localhost:8000/bologna_parvenza/events/12312
+
 
 
 ###
