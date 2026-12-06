@@ -1,3 +1,4 @@
+import "./index.css";
 import { StrictMode } from "react";
 import { RouterProvider } from "react-router-dom";
 import { createRoot } from "react-dom/client";

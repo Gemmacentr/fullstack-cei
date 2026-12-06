@@ -12,6 +12,14 @@ dist
 dist-ssr
 *.local
 
+# Variabili d'ambiente (non vanno mai su GitHub)
+.env
+.env.*
+!.env.example
+
+# Vercel CLI
+.vercel
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json
