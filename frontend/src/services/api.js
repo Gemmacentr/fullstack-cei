@@ -12,7 +12,29 @@ export async function getEvents() {
   return handleResponse(res);
 }
 
+export async function getLogin(credentials) {
+  const res = await fetch(`${API_URL}/login`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(credentials),
+  });
+  return handleResponse(res);
+}
+
 export async function getEventDetails(id) {
   const res = await fetch(`${API_URL}/events/${id}`);
   return handleResponse(res);
 }
+export const getToken = () => {
+  return localStorage.getItem("token");
+};
+
+export const setToken = (token) => {
+  localStorage.setItem("token", token);
+};
+
+export const removeToken = () => {
+  localStorage.removeItem("token");
+};

@@ -2,7 +2,10 @@ import { createBrowserRouter } from "react-router-dom";
 import Home from "../pages/Home.jsx";
 import Layout from "../components/layout/Layout.jsx";
 import EventDetail from "../pages/EventDetails.jsx";
+import CreateEvent from "../pages/CreateEvent.jsx";
 import Login from "../pages/Login.jsx";
+import ProtectedRoute from "./protectRouter.jsx";
+import NotFound from "../pages/NotFound.jsx";
 const router = createBrowserRouter([
   {
     path: "/",
@@ -21,6 +24,15 @@ const router = createBrowserRouter([
         path: "/login",
         element: <Login />,
       },
+      {
+        path: "/organizer",
+        element: (
+          <ProtectedRoute>
+            <CreateEvent />
+          </ProtectedRoute>
+        ),
+      },
+      { path: "*", element: <NotFound /> },
     ],
   },
 ]);
