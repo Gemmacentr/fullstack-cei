@@ -27,6 +27,18 @@ export async function getEventDetails(id) {
   const res = await fetch(`${API_URL}/events/${id}`);
   return handleResponse(res);
 }
+
+export async function createEvent(eventData) {
+  const res = await fetch(`${API_URL}/event`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${getToken()}`,
+    },
+    body: JSON.stringify(eventData),
+  });
+  return handleResponse(res);
+}
 export const getToken = () => {
   return localStorage.getItem("token");
 };
