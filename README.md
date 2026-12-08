@@ -101,7 +101,7 @@ API RESTful sobre la base de datos de la PEC 2, conectada a MongoDB Atlas y desp
 | Colección | Campos |
 | --- | --- |
 | `users` | `name`, `email`, `password` (cifrada con bcrypt) |
-| `events` | `title`, `category`, `description`, `startDate`, `address`, `event` (id del usuario que lo crea) |
+| `events` | `title`, `category`, `description`, `startDate`, `address`, `organizer` (id del usuario que lo crea) |
 
 ### Endpoints
 
