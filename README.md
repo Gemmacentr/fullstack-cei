@@ -15,6 +15,7 @@ Agenda web con los eventos de Bologna semana a semana, creada a partir de la com
 | `data/schema/` | Modelo de datos (PEC 1): campos, tipos, obligatorios y relaciones |
 | `data/seed/` | Datos de prueba cargados en MongoDB Atlas (PEC 2) |
 | `backend/` | API REST con Node.js, Express y MongoDB Atlas (PEC 3) |
+| `frontend/` | Interfaz con React, Vite y Tailwind CSS conectada a la API (PEC 4) |
 
 ## PEC 1 – Investigación, diseño y arquitectura de datos
 
