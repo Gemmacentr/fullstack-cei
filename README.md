@@ -274,7 +274,7 @@ El archivo `vercel.json` redirige todas las rutas a `index.html`, para que React
 
 ### Uso de IA
 
-Parte de la maquetación (Navbar, panel del organizador, estilos del formulario) se generó con ayuda de IA (Claude) y se revisó y adaptó manualmente. La lógica de conexión con la API, el login, el formulario controlado y el sistema de alertas los he desarrollado yo con apoyo de explicaciones.
+Parte de la maquetación (estilos Navbar, estilos del formulario) se generó con ayuda de IA (Claude) y se revisó y adaptó manualmente. La lógica de conexión con la API, el login, el formulario controlado y el sistema de alertas los he desarrollado yo con apoyo de explicaciones.
 
 ### Capturas
 
