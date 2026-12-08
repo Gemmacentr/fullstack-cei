@@ -22,7 +22,7 @@ function Login() {
       const data = response;
       setToken(data.token);
       showAlert("Accesso effettuato con successo!", "success");
-      navigate("/organizer");
+      navigate("/organizer/events");
       console.log(data);
     } catch (e) {
       showAlert("Problemi di autenticazione!", "error");
