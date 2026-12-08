@@ -160,3 +160,128 @@ Proyecto desplegado con **Vercel CLI** (`vercel --prod` desde la carpeta `backen
 Proyecto subido a Vercel directamente desde la carpeta (Vercel Drop), con `MONGO_URL` y `SECRET` configuradas en *Environment Variables*. En MongoDB Atlas, *Network Access* permite el acceso desde cualquier IP (`0.0.0.0/0`), necesario porque las IP de Vercel cambian.
 
 ## PEC 4 – Frontend con React conectado a la API
+
+Interfaz de Bologna Parvenza desarrollada con **React + Vite + Tailwind CSS**. Los eventos ya no están escritos en el HTML: se obtienen de MongoDB Atlas a través de la API REST de la PEC 3.
+
+- **Código:** [frontend/](frontend/)
+- **Frontend desplegado:** https://bologna-parvenza-frontend.vercel.app
+- **API (backend PEC 3):** https://bolognaparvenzavercel.vercel.app · código en [backend/](backend/)
+
+### Funcionalidades
+
+| Pantalla | Ruta | Operación con la API |
+| --- | --- | --- |
+| Home | `/` | **GET** `/events`: listado de eventos en tarjetas |
+| Detalle | `/event/:id` | **GET** `/events/:id` |
+| Login | `/login` | **POST** `/login`: guarda el token JWT en `localStorage` |
+| Mis eventos | `/organizer` | **GET** `/events`, filtrando los eventos del organizador (`organizer` = id del token) |
+| Nuevo evento | `/organizer/new` | **POST** `/event` con formulario controlado y token en el header `Authorization` |
+| 404 | `*` | — |
+
+- **Estados de carga y error** en todas las pantallas que piden datos (`useState` + `useEffect`).
+- **Formulario controlado**: cada campo está vinculado al estado con `value` y `onChange`. El botón "Pubblica evento" se activa solo cuando todos los campos obligatorios están rellenados.
+- **Tras crear un evento** se redirige al panel del organizador, que vuelve a pedir la lista (GET): el nuevo evento aparece en el listado.
+- **Rutas protegidas**: las páginas del organizador redirigen al login si no hay token.
+- **Alertas globales**: un `AlertProvider` (Context API) muestra avisos de éxito o error en cualquier página (login, creación de eventos).
+- **Navbar condicional**: con sesión iniciada muestra el área del organizador y el botón "Logout".
+
+### Mejoras en el backend (PEC 3)
+
+- `GET /events` y `GET /events/:id` pasan a ser **públicas**, porque el público consulta la agenda sin registrarse.
+- `POST /event` valida que ningún campo obligatorio esté vacío (`400`) y guarda el autor en el campo `organizer`.
+- Todos los `catch` devuelven una respuesta JSON con status `500`.
+
+### Estructura
+
+```
+frontend/
+├── .env.example            # VITE_API_URL
+├── vercel.json             # redirige todas las rutas a index.html (React Router)
+└── src/
+    ├── services/api.js     # todas las llamadas a la API (fetch) y gestión del token
+    ├── context/            # AlertProvider: alertas globales con Context API
+    ├── components/
+    │   ├── layout/         # Layout, Navbar, Footer
+    │   ├── ui/             # Alert
+    │   └── events/         # tarjeta de evento reutilizable
+    ├── pages/              # Home, EventDetails, Login, Dashboard, CreateEvent, NotFound
+    └── router/             # rutas y protección de las páginas privadas
+```
+
+Los colores y tipografías (Anton + Inter, morado `#891ab4`) son los del diseño de Google Stitch de la PEC 1, definidos como tokens de Tailwind en `src/index.css` (`@theme`).
+
+### Flujo de la aplicación
+
+```mermaid
+flowchart TD
+    U[Usuario] --> H[Home /]
+    H -->|GET /events| API[(API Express + MongoDB Atlas)]
+    H --> DET[Detalle /event/:id]
+    DET -->|GET /events/:id| API
+    U --> L[Login]
+    L -->|POST /login| API
+    API -->|token JWT| LS[localStorage]
+    LS --> D[Mis eventos /organizer]
+    D -->|GET /events + filtro organizer| API
+    D --> N[Nuevo evento]
+    N -->|POST /event + Bearer token| API
+    API -->|201 Created| D
+    N -->|error| A[Alerta de error]
+```
+
+### Instalación y ejecución en local
+
+**Backend** (puerto 8000):
+
+```bash
+cd backend
+npm install
+cp .env.example .env   # MONGO_URL, SECRET, PORT
+npm run dev
+```
+
+**Frontend** (puerto 5173):
+
+```bash
+cd frontend
+npm install
+cp .env.example .env   # VITE_API_URL
+npm run dev
+```
+
+Para usar la API local en lugar de la desplegada: `VITE_API_URL=http://localhost:8000/bologna_parvenza`.
+
+### Variables de entorno del frontend
+
+| Variable | Descripción |
+| --- | --- |
+| `VITE_API_URL` | URL base de la API, sin barra final. Ej.: `https://bolognaparvenzavercel.vercel.app/bologna_parvenza` |
+
+Con Vite, solo las variables que empiezan por `VITE_` llegan al navegador. El archivo `.env` no se sube a GitHub; en Vercel la variable se configura en *Settings → Environment Variables* y hay que volver a desplegar, porque Vite la inserta en el código durante el build.
+
+### Despliegue en Vercel
+
+Proyecto independiente del backend, desplegado con **Vercel CLI**:
+
+```bash
+cd frontend
+vercel                      # crea el proyecto (detecta Vite: build `vite build`, salida `dist`)
+vercel env add VITE_API_URL
+vercel --prod
+```
+
+El archivo `vercel.json` redirige todas las rutas a `index.html`, para que React Router funcione también al recargar páginas como `/event/:id`.
+
+### Uso de IA
+
+Parte de la maquetación (Navbar, panel del organizador, estilos del formulario) se generó con ayuda de IA (Claude) y se revisó y adaptó manualmente. La lógica de conexión con la API, el login, el formulario controlado y el sistema de alertas los he desarrollado yo con apoyo de explicaciones.
+
+### Capturas
+
+| Listado (GET) | Login |
+| --- | --- |
+| ![GET](docs/pec4/get-home.png) | ![Login](docs/pec4/login.png) |
+| **Creación de evento (POST)** | **Evento creado** |
+| ![POST](docs/pec4/post-formulario.png) | ![Creado](docs/pec4/evento-creado.png) |
+| **Panel del organizador** | |
+| ![Panel](docs/pec4/panel-organizador.png) | |
