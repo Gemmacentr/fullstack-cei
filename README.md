@@ -175,7 +175,7 @@ Interfaz de Bologna Parvenza desarrollada con **React + Vite + Tailwind CSS**. L
 | Detalle | `/event/:id` | **GET** `/events/:id` |
 | Login | `/login` | **POST** `/login`: guarda el token JWT en `localStorage` |
 | Mis eventos | `/organizer` | **GET** `/events`, filtrando los eventos del organizador (`organizer` = id del token) |
-| Nuevo evento | `/organizer/new` | **POST** `/event` con formulario controlado y token en el header `Authorization` |
+| Nuevo evento | `/organizer/create-event` | **POST** `/event` con formulario controlado y token en el header `Authorization` |
 | 404 | `*` | — |
 
 - **Estados de carga y error** en todas las pantallas que piden datos (`useState` + `useEffect`).
