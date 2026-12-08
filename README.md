@@ -158,3 +158,5 @@ npm run dev            # o npm start
 ### Despliegue en Vercel
 Proyecto desplegado con **Vercel CLI** (`vercel --prod` desde la carpeta `backend`), con `MONGO_URL` y `SECRET` configuradas en *Environment Variables*. En MongoDB Atlas, *Network Access* permite el acceso desde cualquier IP (`0.0.0.0/0`), necesario porque las IP de Vercel cambian.
 Proyecto subido a Vercel directamente desde la carpeta (Vercel Drop), con `MONGO_URL` y `SECRET` configuradas en *Environment Variables*. En MongoDB Atlas, *Network Access* permite el acceso desde cualquier IP (`0.0.0.0/0`), necesario porque las IP de Vercel cambian.
+
+## PEC 4 – Frontend con React conectado a la API
