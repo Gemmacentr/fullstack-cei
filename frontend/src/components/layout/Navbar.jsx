@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, NavLink, useNavigate } from "react-router-dom";
 import logo from "../../assets/bologna_parvenza.jpg";
+
 const navClass = ({ isActive }) =>
   `rounded-full px-4 py-1.5 text-sm font-bold uppercase tracking-wider transition-colors ${
     isActive ? "bg-primary text-white" : "text-dark hover:text-primary"
@@ -35,6 +36,33 @@ function Navbar() {
     </Link>
   );
 
+  // Centro della navbar: cambia in base al login
+  const centro = isLogged ? (
+    <Link
+      to="/organizer/events"
+      onClick={() => setOpen(false)}
+      className="flex items-center gap-2 rounded-full bg-gray-100 px-4 py-2 text-sm font-bold uppercase tracking-wider hover:bg-gray-200"
+    >
+      <span className="flex h-7 w-7 items-center justify-center rounded-full bg-dark text-xs text-white">
+        LC
+      </span>
+      Locomotiv Club
+    </Link>
+  ) : (
+    <>
+      <NavLink to="/" end className={navClass} onClick={() => setOpen(false)}>
+        Eventi
+      </NavLink>
+      <NavLink
+        to="/categorie"
+        className={navClass}
+        onClick={() => setOpen(false)}
+      >
+        Categorie
+      </NavLink>
+    </>
+  );
+
   return (
     <header className="sticky top-0 z-50 bg-white/95 shadow-sm backdrop-blur">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 md:px-12">
@@ -52,22 +80,15 @@ function Navbar() {
           </span>
         </Link>
 
-        {/* Navigazione desktop */}
         <nav
           className="hidden items-center gap-2 md:flex"
           aria-label="Principale"
         >
-          <NavLink to="/" end className={navClass}>
-            Eventi
-          </NavLink>
-          <NavLink to="/categorie" className={navClass}>
-            Categorie
-          </NavLink>
+          {centro}
         </nav>
 
         <div className="hidden md:block">{authButton}</div>
 
-        {/* Bottone menu mobile */}
         <button
           type="button"
           className="text-2xl md:hidden"
@@ -79,27 +100,12 @@ function Navbar() {
         </button>
       </div>
 
-      {/* Menu mobile */}
       {open && (
         <nav
           className="flex flex-col items-start gap-2 border-t border-gray-200 px-4 py-4 md:hidden"
           aria-label="Menu mobile"
         >
-          <NavLink
-            to="/"
-            end
-            className={navClass}
-            onClick={() => setOpen(false)}
-          >
-            Eventi
-          </NavLink>
-          <NavLink
-            to="/categorie"
-            className={navClass}
-            onClick={() => setOpen(false)}
-          >
-            Categorie
-          </NavLink>
+          {centro}
           {authButton}
         </nav>
       )}

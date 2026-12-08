@@ -6,6 +6,8 @@ import CreateEvent from "../pages/CreateEvent.jsx";
 import Login from "../pages/Login.jsx";
 import ProtectedRoute from "./protectRouter.jsx";
 import NotFound from "../pages/NotFound.jsx";
+import SingleEventOrganizator from "../pages/SingleEventOrganizator.jsx";
+import OrganizerDashboard from "../pages/OrganizerDashboard.jsx";
 const router = createBrowserRouter([
   {
     path: "/",
@@ -25,10 +27,26 @@ const router = createBrowserRouter([
         element: <Login />,
       },
       {
-        path: "/organizer",
+        path: "/organizer/create-event",
         element: (
           <ProtectedRoute>
             <CreateEvent />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: "/organizer/events",
+        element: (
+          <ProtectedRoute>
+            <OrganizerDashboard />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: "/organizer/event/:id",
+        element: (
+          <ProtectedRoute>
+            <SingleEventOrganizator />
           </ProtectedRoute>
         ),
       },

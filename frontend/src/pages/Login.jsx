@@ -1,13 +1,15 @@
 import { useState } from "react";
 import { getLogin, setToken } from "../services/api.js";
 import { useNavigate } from "react-router-dom";
+import { useAlert } from "../components/context/AlertProvider.jsx";
 function Login() {
+  const { showAlert } = useAlert();
   const navigate = useNavigate();
   const [credentials, setCredentials] = useState({
     email: "",
     password: "",
   });
-  const [error, setError] = useState(null);
+
   const [loading, setLoading] = useState(false);
   const handleChange = (e) => {
     setCredentials({ ...credentials, [e.target.name]: e.target.value });
@@ -15,14 +17,15 @@ function Login() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setLoading(true);
-    setError(null);
     try {
-      const data = await getLogin(credentials);
+      const response = await getLogin(credentials);
+      const data = response;
       setToken(data.token);
+      showAlert("Accesso effettuato con successo!", "success");
       navigate("/organizer");
       console.log(data);
     } catch (e) {
-      setError(e.message);
+      showAlert("Problemi di autenticazione!", "error");
     } finally {
       setLoading(false);
     }
@@ -52,14 +55,6 @@ function Login() {
           /* onSubmit={handleSubmit} */ noValidate
           className="flex flex-col gap-5"
         >
-          {/* TODO: qui il messaggio d'errore, se c'è */}
-          {error && (
-            <p className="rounded bg-red-100 px-4 py-3 text-sm font-bold text-red-700">
-              Problemi di autenticazione: {error}. Contatta il team di Bologna
-              Parvenza.
-            </p>
-          )}
-
           <div>
             <label
               htmlFor="email"

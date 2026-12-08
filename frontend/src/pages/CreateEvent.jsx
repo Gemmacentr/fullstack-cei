@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { createEvent } from "../services/api";
-
+import { useNavigate } from "react-router-dom";
+import { useAlert } from "../components/context/AlertProvider.jsx";
 const CATEGORIE = ["concerti", "feste", "cinema", "mostre", "mercati", "altro"];
 
 const inputClass =
@@ -16,18 +17,21 @@ function CreateEvent() {
     startDate: "",
     address: "",
   });
-
+  const { showAlert } = useAlert();
+  const navigate = useNavigate();
   const handleChange = (e) => {
     setEvent({ ...event, [e.target.name]: e.target.value });
   };
-
+  const isValid = Object.values(event).every((valore) => valore.trim() !== "");
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
-      const newEvent = await createEvent(event);
-      console.log("Evento creato con successo:", newEvent);
+      await createEvent(event);
+      showAlert("Evento creato con successo!", "success");
+      navigate("/organizer/events");
     } catch (error) {
       console.error("Errore durante la creazione dell'evento:", error);
+      showAlert("Errore durante la creazione dell'evento.", "error");
     }
   };
 
@@ -156,7 +160,8 @@ function CreateEvent() {
           </Link>
           <button
             type="submit"
-            className="bg-primary px-8 py-3 font-display text-lg uppercase tracking-wider text-white hover:bg-dark"
+            className="bg-primary px-8 py-3 font-display text-lg uppercase tracking-wider text-white hover:bg-dark disabled:cursor-not-allowed disabled:opacity-40"
+            disabled={!isValid}
           >
             Pubblica evento →
           </button>

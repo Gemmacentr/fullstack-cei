@@ -50,3 +50,8 @@ export const setToken = (token) => {
 export const removeToken = () => {
   localStorage.removeItem("token");
 };
+export const getUserId = () => {
+  const token = getToken();
+  if (!token) return null;
+  return JSON.parse(atob(token.split(".")[1])).id;
+};
