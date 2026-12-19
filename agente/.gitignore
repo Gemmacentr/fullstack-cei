@@ -1,0 +1,7 @@
+.env
+node_modules/
+test/
+ritagli/
+eventi.json
+backup-eventi-*.json
+prova-db.js

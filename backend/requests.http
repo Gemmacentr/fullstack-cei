@@ -69,8 +69,8 @@ Content-Type: application/json
 Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjZiMDJjMTI3YWZiNjI1Nzc2Njk1YWMzNSIsImlhdCI6MTc5NTM0MjY5OH0.nkc-xhFC4xVTr1BYV2tIp1wofcWGrkuAzWyV1mWaMEE
 
   {
-    "name": "Giuseppe",
-    "email": "giuseppe@live.it",
+    "name": "Bologna Parvenza",
+    "email": "bolognaparvenza@mailinator.com",
     "password": "prova1234"
     
   }
@@ -82,7 +82,7 @@ Content-Type: application/json
 Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjZiMDJjMTI3YWZiNjI1Nzc2Njk1YWMzNSIsImlhdCI6MTc5NTM0MjY5OH0.nkc-xhFC4xVTr1BYV2tIp1wofcWGrkuAzWyV1mWaMEE
 
   {
-    "email": "giuseppe@live.it",
+    "email": "bolognaparvenza@mailinator.com",
     "password": "prova1234"
   }
   
