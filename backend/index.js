@@ -20,14 +20,16 @@ const server = express();
 server.use(cors());
 server.use(express.json());
 
-server.get("/bologna_parvenza/events", async (req, response) => {
-  try {
-    let eventos = await getEventos();
-    return response.json(eventos);
-  } catch (e) {
-    response.status(500);
-    response.json({ error: "error nel server" });
+app.get("/bologna_parvenza/events", (req, res) => {
+  const filtro = {};
+  if (req.query.from === "today") {
+    const oggi = new Date();
+    oggi.setHours(0, 0, 0, 0);
+    filtro.startDate = { $gte: oggi };
   }
+  getEventos(filtro)
+    .then((eventi) => res.json(eventi))
+    .catch(() => res.status(500).json({ err: "errore!" }));
 });
 server.get("/bologna_parvenza/events/:id", async (req, response, next) => {
   let { id } = req.params;

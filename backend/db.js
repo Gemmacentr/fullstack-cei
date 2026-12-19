@@ -5,7 +5,8 @@ function connect() {
   return MongoClient.connect(process.env.MONGO_URL);
 }
 
-export function getEventos() {
+export function getEventos(filtro = {}) {
+  // ① riceve un filtro (default: nessuno)
   return new Promise((ok, ko) => {
     let connection = null;
     connect()
@@ -14,7 +15,10 @@ export function getEventos() {
         let connectionToMongo = connection
           .db("bologna_parvenza")
           .collection("events");
-        return connectionToMongo.find({}).toArray();
+        return connectionToMongo
+          .find(filtro) // ② usa il filtro
+          .sort({ startDate: 1 }) //    e ordina dal più vicino
+          .toArray();
       })
       .then((prova) => ok(prova))
       .catch((err) => {
