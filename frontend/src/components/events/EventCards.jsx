@@ -1,12 +1,24 @@
 import { Link } from "react-router";
 
+// Versione leggera dell'immagine Cloudinary: 600px, formato e qualità automatici
+const miniatura = (url) =>
+  url?.replace("/upload/", "/upload/w_600,f_auto,q_auto/");
+
 function Events({ event }) {
   return (
     <article className="relative flex flex-col bg-white shadow-sm ring-1 ring-gray-200 transition-shadow hover:shadow-md">
       {/* Immagine / segnaposto */}
       <div className="relative aspect-[3/2] bg-gradient-to-br from-primary to-dark">
+        {event.image && (
+          <img
+            src={miniatura(event.image)}
+            alt={event.title}
+            loading="lazy"
+            className="absolute inset-0 h-full w-full object-contain p-2"
+          />
+        )}
         {event.category && (
-          <span className="absolute right-0 top-3 bg-dark px-2 py-1 text-xs font-bold uppercase text-white">
+          <span className="absolute right-0 top-3 z-10 bg-dark px-2 py-1 text-xs font-bold uppercase text-white">
             {event.category}
           </span>
         )}
@@ -20,7 +32,7 @@ function Events({ event }) {
         <h2 className="font-display text-xl uppercase leading-tight">
           {event.title}
         </h2>
-        <p className="text-sm text-gray-600">{event.address}</p>
+        <p className="text-sm text-gray-600">{event.venue ?? event.address}</p>
 
         <Link
           to={`/event/${event._id}`}
