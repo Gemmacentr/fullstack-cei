@@ -4,7 +4,17 @@ import mongoose from "mongoose";
 
 process.env.TZ = "Europe/Rome"; // gli orari sono di Bologna, ovunque giri lo script
 
-const CATEGORIE = ["concerti", "feste", "cinema", "mostre", "mercati", "altro"];
+const CATEGORIE = [
+  "concerti",
+  "feste",
+  "comedy",
+  "giochi",
+  "karaoke",
+  "cinema",
+  "mostre",
+  "mercati",
+  "altro",
+];
 const STATO = process.argv.includes("--pubblica") ? "published" : "draft";
 
 // "22.00 - 02.00" → { inizio: [22,0], fine: [2,0] }  ·  "dalle 21.00" → { inizio: [21,0] }
@@ -75,6 +85,7 @@ let nuovi = 0,
 const scartati = [];
 
 for (const e of eventi) {
+  if (e.data && e.data < new Date().toISOString().slice(0, 10)) continue;
   const doc = versoMongo(e);
   if (!doc) {
     scartati.push(`${e.locale} – ${e.titolo} (${e.orario ?? "senza orario"})`);

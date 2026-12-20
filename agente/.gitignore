@@ -1,7 +1,22 @@
+# segreti
 .env
+
+# dipendenze
 node_modules/
+
+# dati generati dagli script (si ricreano lanciandoli)
 test/
+post/
 ritagli/
 eventi.json
+post-fatti.json
 backup-eventi-*.json
+
+# log del giro automatico
+agente.log
+
+# prove
 prova-db.js
+
+# file di sistema del Mac
+.DS_Store

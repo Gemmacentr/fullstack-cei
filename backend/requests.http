@@ -3,9 +3,11 @@ Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjZiMDJjMTI3Y
 ###
 GET  http://localhost:8000/bologna_parvenza/events
 
+###
+GET http://localhost:8000/bologna_parvenza/events?from=today
 
 ###
-GET  http://localhost:8000/bologna_parvenza/events/12312
+GET  http://localhost:8000/bologna_parvenza/events/6b267063dc151ddd3aa0f08a
 
 
 
@@ -52,7 +54,7 @@ Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjZiMDJjMTI3Y
 ###
 POST http://localhost:8000/bologna_parvenza/event
 Content-Type: application/json
-Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjZiMDJjMTI3YWZiNjI1Nzc2Njk1YWMzNSIsImlhdCI6MTc5NTM0MjY5OH0.nkc-xhFC4xVTr1BYV2tIp1wofcWGrkuAzWyV1mWaMEE
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjZiMjY2MzYzNjhmMjEzNTQ4NmI1NzNhOSIsImlhdCI6MTc5NzY5NjQzOX0.KJzA1GbGElXExoWl3rzcxyK3neZ_MLSk9Oi8_r2k23w
 
   {
     "title": "Evento 12",
