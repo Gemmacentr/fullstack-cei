@@ -8,7 +8,7 @@ async function handleResponse(res) {
 }
 
 export async function getEvents() {
-  const res = await fetch(`${API_URL}/events`);
+  const res = await fetch(`${API_URL}/events?from=today`);
   return handleResponse(res);
 }
 

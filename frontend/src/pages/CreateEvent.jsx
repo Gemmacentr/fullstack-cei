@@ -26,7 +26,10 @@ function CreateEvent() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
-      await createEvent(event);
+      await createEvent({
+        ...event,
+        startDate: new Date(event.startDate).toISOString(),
+      });
       showAlert("Evento creato con successo!", "success");
       navigate("/organizer/events");
     } catch (error) {

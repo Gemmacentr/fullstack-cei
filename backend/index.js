@@ -20,7 +20,7 @@ const server = express();
 server.use(cors());
 server.use(express.json());
 
-app.get("/bologna_parvenza/events", (req, res) => {
+server.get("/bologna_parvenza/events", (req, res) => {
   const filtro = {};
   if (req.query.from === "today") {
     const oggi = new Date();
@@ -38,6 +38,7 @@ server.get("/bologna_parvenza/events/:id", async (req, response, next) => {
   }
   try {
     let evento = await getEventById(id);
+
     if (evento) {
       return response.json(evento);
     }
@@ -135,9 +136,18 @@ server.put("/bologna_parvenza/events/:id", async (req, response, next) => {
       objNew[campo] = evento[campo];
     }
   }
+
+  if (objNew.startDate != undefined) {
+    const data = new Date(objNew.startDate);
+    if (isNaN(data.getTime())) {
+      return next(true);
+    }
+    objNew.startDate = data;
+  }
   if (Object.keys(objNew).length == 0) {
     return next(true);
   }
+
   try {
     let newObject = await modificarEventos(id, objNew);
     if (newObject.matchedCount) {
@@ -151,11 +161,12 @@ server.put("/bologna_parvenza/events/:id", async (req, response, next) => {
 });
 server.post("/bologna_parvenza/event", async (req, response, next) => {
   let { title, category, description, startDate, address } = req.body;
+  const data = new Date(startDate);
   if (
     title == undefined ||
     category == undefined ||
     description == undefined ||
-    startDate == undefined ||
+    isNaN(data.getTime()) ||
     address == undefined
   ) {
     return next(true);
@@ -166,7 +177,7 @@ server.post("/bologna_parvenza/event", async (req, response, next) => {
       title,
       category,
       description,
-      startDate,
+      startDate: new Date(startDate),
       address,
       organizer,
     });
