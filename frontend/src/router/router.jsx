@@ -8,11 +8,13 @@ import ProtectedRoute from "./protectRouter.jsx";
 import NotFound from "../pages/NotFound.jsx";
 import SingleEventOrganizator from "../pages/SingleEventOrganizator.jsx";
 import OrganizerDashboard from "../pages/OrganizerDashboard.jsx";
+import ErrorMessage from "../components/ui/ErrorMessage.jsx";
+import Categories from "../pages/Categories.jsx";
 const router = createBrowserRouter([
   {
     path: "/",
     element: <Layout />,
-    errorElement: <h1>Qualcosa è andato storto</h1>,
+    errorElement: <ErrorMessage />,
     children: [
       {
         index: true,
@@ -25,6 +27,10 @@ const router = createBrowserRouter([
       {
         path: "/login",
         element: <Login />,
+      },
+      {
+        path: "/categories",
+        element: <Categories />,
       },
       {
         path: "/organizer/create-event",

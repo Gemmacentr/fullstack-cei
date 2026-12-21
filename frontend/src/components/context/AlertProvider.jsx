@@ -1,7 +1,7 @@
 import Contexto from "./Contexto";
 import { useState } from "react";
 import Alert from "../ui/Alert.jsx";
-import { useContext } from "react";
+
 function AlertProvider({ children }) {
   const [alert, setAlert] = useState({ message: "", type: "" });
 
@@ -22,6 +22,3 @@ function AlertProvider({ children }) {
 }
 
 export default AlertProvider;
-export function useAlert() {
-  return useContext(Contexto);
-}

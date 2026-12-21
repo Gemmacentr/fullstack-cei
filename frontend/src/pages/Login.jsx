@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { getLogin, setToken } from "../services/api.js";
 import { useNavigate } from "react-router-dom";
-import { useAlert } from "../components/context/AlertProvider.jsx";
+import { useAlert } from "../components/context/useAlert.jsx";
 function Login() {
   const { showAlert } = useAlert();
   const navigate = useNavigate();
@@ -24,7 +24,7 @@ function Login() {
       showAlert("Accesso effettuato con successo!", "success");
       navigate("/organizer/events");
       console.log(data);
-    } catch (e) {
+    } catch {
       showAlert("Problemi di autenticazione!", "error");
     } finally {
       setLoading(false);

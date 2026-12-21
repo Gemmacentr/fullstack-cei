@@ -54,7 +54,7 @@ function Navbar() {
         Eventi
       </NavLink>
       <NavLink
-        to="/categorie"
+        to="/categories"
         className={navClass}
         onClick={() => setOpen(false)}
       >

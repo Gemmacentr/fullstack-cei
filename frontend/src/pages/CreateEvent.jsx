@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { createEvent } from "../services/api";
 import { useNavigate } from "react-router-dom";
-import { useAlert } from "../components/context/AlertProvider.jsx";
+import { useAlert } from "../components/context/useAlert.jsx";
 const CATEGORIE = ["concerti", "feste", "cinema", "mostre", "mercati", "altro"];
 
 const inputClass =

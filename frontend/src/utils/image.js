@@ -1,10 +1,7 @@
-const CATEGORIE = ["concerti", "feste", "cinema", "mostre", "mercati", "altro"];
+import { CATEGORIE } from "./categories.js";
 
-// L'immagine dell'evento se c'è, altrimenti quella fissa della sua categoria
 export function immagineEvento(event) {
   if (event?.image) return event.image;
-  const categoria = CATEGORIE.includes(event?.category)
-    ? event.category
-    : "altro";
-  return `/categorie/${categoria}.jpg`;
+  const esiste = CATEGORIE.some((c) => c.id === event?.category);
+  return `/categorie/${esiste ? event.category : "altro"}.jpg`;
 }
