@@ -5,14 +5,21 @@ import { getEvents } from "../services/api.js";
 import ErrorMessage from "../components/ui/ErrorMessage.jsx";
 import Loader from "../components/ui/Loader.jsx";
 
+const LIMIT = 12;
+const FUSO = "Europe/Rome";
+
+const chiaveGiorno = (data) =>
+  new Date(data).toLocaleDateString("sv-SE", { timeZone: FUSO });
+
 function Home() {
   const [events, setEvents] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-  const [searchParams] = useSearchParams();
-  const categoria = searchParams.get("categoria");
-  const LIMIT = 12;
   const [limit, setLimit] = useState(LIMIT);
+  const [searchParams, setSearchParams] = useSearchParams();
+  const categoria = searchParams.get("categoria");
+  const giorno = searchParams.get("giorno");
+
   useEffect(() => {
     async function fetchData() {
       try {
@@ -30,45 +37,158 @@ function Home() {
   if (loading) return <Loader />;
   if (error) return <ErrorMessage message={error} />;
 
-  const visibili = categoria
+  const tra7giorni = new Date();
+  tra7giorni.setDate(tra7giorni.getDate() + 7);
+  const settimana = events.filter((e) => new Date(e.startDate) < tra7giorni);
+  const gratuite = settimana.filter((e) => e.isFree);
+
+  const numeri = [
+    { valore: settimana.length, label: "Serate", sotto: "Prossimi 7 giorni" },
+    {
+      valore: gratuite.length,
+      label: "Gratuite",
+      sotto: "Salva il portafogli",
+    },
+    {
+      valore: new Set(settimana.map((e) => e.venue)).size,
+      label: "Locali",
+      sotto: "Pratello & Bolognina",
+    },
+    { valore: 0, label: "Parvenze", sotto: "Solo veri degradi" },
+  ];
+
+  // --- Filtro categoria (prima, così i giorni contano solo quella) ---
+  const perCategoria = categoria
     ? events.filter((event) => event.category === categoria)
     : events;
 
+  // Clic su un giorno: lo sceglie; clic sullo stesso giorno: lo toglie
+  function scegliGiorno(chiave) {
+    const nuovi = new URLSearchParams(searchParams); // tiene ?categoria
+    if (giorno === chiave) nuovi.delete("giorno");
+    else nuovi.set("giorno", chiave);
+    setSearchParams(nuovi);
+    setLimit(LIMIT); // si riparte dai primi 12
+  }
+
+  const giorni = Array.from({ length: 7 }, (_, i) => {
+    const data = new Date();
+    data.setDate(data.getDate() + i);
+    const chiave = chiaveGiorno(data);
+    return {
+      chiave,
+      data,
+      conteggio: perCategoria.filter(
+        (e) => chiaveGiorno(e.startDate) === chiave,
+      ).length,
+    };
+  });
+
+  // --- Eventi da mostrare ---
+  const visibili = giorno
+    ? perCategoria.filter((event) => chiaveGiorno(event.startDate) === giorno)
+    : perCategoria;
+
   return (
-    <div className="mx-auto max-w-7xl p-4">
-      {categoria && (
-        <div className="mb-6 flex items-end justify-between gap-4">
-          <h1 className="font-display text-4xl uppercase">{categoria}</h1>
-          <Link
-            to="/"
-            className="text-xs font-bold uppercase tracking-wider hover:text-primary"
-          >
-            ✕ Togli filtro
-          </Link>
+    <>
+      <section className="bg-primary text-white">
+        <div className="mx-auto max-w-7xl px-4 py-10">
+          <p className="inline-block bg-dark px-2 py-1 text-xs font-bold uppercase tracking-wider">
+            Feed ufficiale balotte & serate
+          </p>
+          <h1 className="mt-3 font-display text-5xl uppercase leading-none lg:text-7xl">
+            Questa settimana a Bologna
+          </h1>
+          <p className="mt-4 max-w-2xl text-white/90">
+            Concerti, meme e trash party per non rimanere a fissare il soffitto
+            in San Donato.
+          </p>
+
+          <div className="mt-8 grid grid-cols-2 gap-4 lg:grid-cols-4">
+            {numeri.map((n) => (
+              <div key={n.label} className="bg-white/10 p-4">
+                <p className="font-display text-2xl uppercase">
+                  {n.valore} {n.label}
+                </p>
+                <p className="text-xs uppercase text-white/80">{n.sotto}</p>
+              </div>
+            ))}
+          </div>
         </div>
-      )}
+      </section>
 
-      {visibili.length === 0 && (
-        <p className="py-20 text-center text-gray-600">
-          Nessun evento in programma.
-        </p>
-      )}
+      <div className="mx-auto max-w-7xl p-4">
+        <div className="mb-8 flex gap-2 overflow-x-auto pb-2">
+          {giorni.map((g, i) => (
+            <button
+              key={g.chiave}
+              type="button"
+              disabled={g.conteggio === 0}
+              onClick={() => scegliGiorno(g.chiave)}
+              aria-pressed={g.chiave === giorno}
+              className={`min-w-24 flex-1 cursor-pointer border-2 p-3 text-center disabled:opacity-40 ${
+                g.chiave === giorno
+                  ? "border-dark bg-dark text-white"
+                  : "border-gray-200 bg-white hover:border-primary"
+              }`}
+            >
+              <p className="text-xs font-bold uppercase">
+                {i === 0
+                  ? "Stasera"
+                  : i === 1
+                    ? "Domani"
+                    : g.data.toLocaleDateString("it-IT", {
+                        weekday: "short",
+                        timeZone: FUSO,
+                      })}
+              </p>
+              <p className="font-display text-xl uppercase">
+                {g.data.toLocaleDateString("it-IT", {
+                  day: "numeric",
+                  month: "short",
+                  timeZone: FUSO,
+                })}
+              </p>
+              <p className="text-xs opacity-70">{g.conteggio} eventi</p>
+            </button>
+          ))}
+        </div>
 
-      <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-        {visibili.slice(0, limit).map((event) => (
-          <Events key={event._id} event={event} />
-        ))}
+        {categoria && (
+          <div className="mb-6 flex items-end justify-between gap-4">
+            <h2 className="font-display text-4xl uppercase">{categoria}</h2>
+            <Link
+              to="/"
+              className="text-xs font-bold uppercase tracking-wider hover:text-primary"
+            >
+              ✕ Togli filtro
+            </Link>
+          </div>
+        )}
+
+        {visibili.length === 0 && (
+          <p className="py-20 text-center text-gray-600">
+            Nessun evento in programma.
+          </p>
+        )}
+
+        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          {visibili.slice(0, limit).map((event) => (
+            <Events key={event._id} event={event} />
+          ))}
+        </div>
+
+        {limit < visibili.length && (
+          <button
+            type="button"
+            onClick={() => setLimit(limit + LIMIT)}
+            className="mx-auto mt-8 block cursor-pointer bg-dark px-8 py-3 text-sm font-bold uppercase text-white hover:bg-primary"
+          >
+            Carica altri
+          </button>
+        )}
       </div>
-      {limit < visibili.length && (
-        <button
-          type="button"
-          onClick={() => setLimit(limit + LIMIT)}
-          className="mx-auto mt-8 block cursor-pointer bg-dark px-8 py-3 text-sm font-bold uppercase text-white hover:bg-primary"
-        >
-          Carica altri
-        </button>
-      )}
-    </div>
+    </>
   );
 }
 
