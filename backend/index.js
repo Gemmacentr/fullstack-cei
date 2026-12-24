@@ -64,7 +64,8 @@ server.post("/bologna_parvenza/login", async (req, response, next) => {
       return response.sendStatus(403);
     }
     let token = jwt.sign({ id: baseUser._id }, process.env.SECRET);
-    response.json({ token });
+
+    response.json({ token, name: baseUser.name });
   } catch (e) {
     response.status(500);
     response.json({ e: "error" });
@@ -72,7 +73,13 @@ server.post("/bologna_parvenza/login", async (req, response, next) => {
 });
 server.use(autorizar);
 server.get("/bologna_parvenza/my-events", (req, res) => {
-  getEventos({ organizer: { $in: [req.id, new ObjectId(req.id)] } })
+  const oggi = new Date();
+  oggi.setHours(0, 0, 0, 0);
+
+  getEventos({
+    organizer: { $in: [req.id, new ObjectId(req.id)] },
+    startDate: { $gte: oggi },
+  })
     .then((eventi) => res.json(eventi))
     .catch(() => res.status(500).json({ err: "errore!" }));
 });
