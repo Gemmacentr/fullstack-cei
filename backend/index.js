@@ -70,7 +70,11 @@ server.post("/bologna_parvenza/login", async (req, response, next) => {
   }
 });
 server.use(autorizar);
-
+server.get("/bologna_parvenza/my-events", (req, res) => {
+  getEventos({ organizer: { $in: [req.id, new ObjectId(req.id)] } })
+    .then((eventi) => res.json(eventi))
+    .catch(() => res.status(500).json({ err: "errore!" }));
+});
 server.get("/bologna_parvenza/users", async (req, response) => {
   try {
     let users = await getUsers();
