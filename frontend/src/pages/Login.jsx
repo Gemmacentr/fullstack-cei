@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { getLogin, setToken } from "../services/api.js";
+import { getLogin, setToken, setUserName } from "../services/api.js";
 import { useNavigate } from "react-router-dom";
 import { useAlert } from "../components/context/useAlert.jsx";
 function Login() {
@@ -18,13 +18,13 @@ function Login() {
     e.preventDefault();
     setLoading(true);
     try {
-      const response = await getLogin(credentials);
-      const data = response;
+      const data = await getLogin(credentials);
       setToken(data.token);
+      if (data.name) setUserName(data.name);
       showAlert("Accesso effettuato con successo!", "success");
       navigate("/organizer/events");
-      console.log(data);
-    } catch {
+    } catch (err) {
+      console.error("Login fallito:", err);
       showAlert("Problemi di autenticazione!", "error");
     } finally {
       setLoading(false);

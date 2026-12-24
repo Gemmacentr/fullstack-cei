@@ -1,19 +1,33 @@
 import { useState } from "react";
 import { Link, NavLink, useNavigate } from "react-router-dom";
 import logo from "../../assets/bologna_parvenza.jpg";
+import { getUserName, removeSession } from "../../services/api";
 
 const navClass = ({ isActive }) =>
   `rounded-full px-4 py-1.5 text-sm font-bold uppercase tracking-wider transition-colors ${
     isActive ? "bg-primary text-white" : "text-dark hover:text-primary"
   }`;
 
+// "Bologna Parvenza" → "BP"
+function calcolaIniziali(nome) {
+  return nome
+    .split(" ")
+    .map((parola) => parola[0])
+    .join("")
+    .slice(0, 2)
+    .toUpperCase();
+}
+
 function Navbar() {
   const [open, setOpen] = useState(false);
   const navigate = useNavigate();
   const isLogged = Boolean(localStorage.getItem("token"));
 
+  const nome = getUserName() ?? "Organizzatore";
+  const iniziali = calcolaIniziali(nome);
+
   function handleLogout() {
-    localStorage.removeItem("token");
+    removeSession();
     setOpen(false);
     navigate("/");
   }
@@ -44,9 +58,9 @@ function Navbar() {
       className="flex items-center gap-2 rounded-full bg-gray-100 px-4 py-2 text-sm font-bold uppercase tracking-wider hover:bg-gray-200"
     >
       <span className="flex h-7 w-7 items-center justify-center rounded-full bg-dark text-xs text-white">
-        LC
+        {iniziali}
       </span>
-      Locomotiv Club
+      {nome}
     </Link>
   ) : (
     <>

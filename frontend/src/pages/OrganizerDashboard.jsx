@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { getEvents, getUserId } from "../services/api";
+import { getMyEvents, getUserName } from "../services/api"; // 🆕
+import { immagineEvento } from "../utils/image"; // 🆕
 
 function formatData(data) {
   const d = new Date(data);
@@ -19,15 +20,25 @@ function formatData(data) {
   };
 }
 
+// 🆕 "Bologna Parvenza" → "BP"
+const iniziali = (nome) =>
+  nome
+    .split(/\s+/)
+    .map((p) => p[0])
+    .join("")
+    .slice(0, 2)
+    .toUpperCase();
+
 function OrganizerDashboard() {
   const [events, setEvents] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const nome = getUserName(); // 🆕
 
   useEffect(() => {
     async function fetchData() {
       try {
-        const data = await getEvents();
+        const data = await getMyEvents(); // 🆕 arrivano già solo i miei
         setEvents(data);
       } catch (err) {
         setError(err.message);
@@ -38,11 +49,12 @@ function OrganizerDashboard() {
     fetchData();
   }, []);
 
-  // Solo i miei eventi (i più vecchi usano ancora il campo "event")
-  const userId = getUserId();
-  const myEvents = events
-    .filter((e) => (e.organizer ?? e.event) === userId)
-    .sort((a, b) => new Date(a.startDate) - new Date(b.startDate));
+  // 🆕 niente più filtro: li ha già filtrati il backend. Restano ordinamento e conteggio
+  const myEvents = [...events].sort(
+    (a, b) => new Date(a.startDate) - new Date(b.startDate),
+  );
+  const adesso = new Date();
+  const inProgramma = myEvents.filter((e) => new Date(e.startDate) >= adesso);
 
   return (
     <section className="mx-auto max-w-6xl px-4 py-10 md:px-12">
@@ -51,14 +63,14 @@ function OrganizerDashboard() {
         <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
           <div className="flex items-center gap-5">
             <div className="flex h-20 w-20 shrink-0 items-center justify-center bg-dark font-display text-3xl text-white shadow-[4px_4px_0_0_var(--color-primary)]">
-              LC
+              {iniziali(nome)} {/* 🆕 */}
             </div>
             <div>
               <span className="bg-primary px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider text-white">
                 ✓ Organizzatore verificato
               </span>
               <h1 className="mt-2 font-display text-3xl uppercase leading-none md:text-5xl">
-                Locomotiv Club Bologna
+                {nome} {/* 🆕 */}
               </h1>
               <p className="mt-1 text-gray-600">
                 In balotta fissa con{" "}
@@ -83,7 +95,7 @@ function OrganizerDashboard() {
             </p>
             <p className="mt-1 flex items-baseline gap-2">
               <span className="font-display text-4xl">
-                {loading ? "…" : myEvents.length}
+                {loading ? "…" : inProgramma.length} {/* 🆕 solo i futuri */}
               </span>
               <span className="text-xs font-bold uppercase text-primary">
                 attivi e live
@@ -127,14 +139,23 @@ function OrganizerDashboard() {
       <ul className="flex flex-col gap-5">
         {myEvents.map((evento) => {
           const data = formatData(evento.startDate);
+          const passato = new Date(evento.startDate) < adesso; // 🆕
           return (
             <li
               key={evento._id}
-              className="relative flex flex-col gap-4 border-b-4 border-r-4 border-dark bg-white p-5 sm:flex-row sm:items-center"
+              className={`relative flex flex-col gap-4 border-b-4 border-r-4 border-dark bg-white p-5 sm:flex-row sm:items-center ${
+                passato ? "opacity-60" : "" // 🆕 i passati più spenti
+              }`}
             >
               {/* Box data / immagine */}
-              <div className="relative flex h-28 w-full shrink-0 items-center justify-center bg-gradient-to-br from-primary to-dark sm:w-40">
-                <span className="absolute left-0 top-0 bg-primary px-2 py-1 font-display text-sm uppercase text-white">
+              <div className="relative flex h-28 w-full shrink-0 items-center justify-center overflow-hidden bg-gradient-to-br from-primary to-dark sm:w-40">
+                <img /* 🆕 */
+                  src={immagineEvento(evento)}
+                  alt=""
+                  loading="lazy"
+                  className="absolute inset-0 h-full w-full object-cover"
+                />
+                <span className="absolute left-0 top-0 z-10 bg-primary px-2 py-1 font-display text-sm uppercase text-white">
                   {data.giorno} {data.mese}
                 </span>
               </div>
@@ -142,9 +163,20 @@ function OrganizerDashboard() {
               {/* Testo */}
               <div className="flex-1">
                 <p className="flex flex-wrap items-center gap-2 text-xs font-bold uppercase tracking-wider">
-                  <span className="bg-purple-100 px-2 py-0.5 text-primary">
-                    Pubblicato
-                  </span>
+                  {/* 🆕 lo stato vero, non sempre "Pubblicato" */}
+                  {passato ? (
+                    <span className="bg-gray-200 px-2 py-0.5 text-gray-600">
+                      Passato
+                    </span>
+                  ) : evento.status === "draft" ? (
+                    <span className="bg-yellow-100 px-2 py-0.5 text-yellow-800">
+                      Bozza
+                    </span>
+                  ) : (
+                    <span className="bg-purple-100 px-2 py-0.5 text-primary">
+                      Pubblicato
+                    </span>
+                  )}
                   {evento.category && (
                     <span className="text-gray-600">{evento.category}</span>
                   )}
@@ -159,7 +191,9 @@ function OrganizerDashboard() {
                 </h3>
                 <p className="mt-1 text-sm text-gray-600">
                   🕒 {data.completa}
-                  {evento.address && <> · {evento.address}</>}
+                  {(evento.venue ?? evento.address) /* 🆕 */ && (
+                    <> · {evento.venue ?? evento.address}</>
+                  )}
                 </p>
               </div>
             </li>

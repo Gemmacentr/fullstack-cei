@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { useSearchParams } from "react-router-dom";
 import Events from "../components/events/EventCards.jsx";
 import { getEvents } from "../services/api.js";
 import ErrorMessage from "../components/ui/ErrorMessage.jsx";
@@ -12,6 +12,7 @@ const chiaveGiorno = (data) =>
   new Date(data).toLocaleDateString("sv-SE", { timeZone: FUSO });
 
 function Home() {
+  // --- Tutti gli hook in cima, prima di qualsiasi return ---
   const [events, setEvents] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -19,6 +20,7 @@ function Home() {
   const [searchParams, setSearchParams] = useSearchParams();
   const categoria = searchParams.get("categoria");
   const giorno = searchParams.get("giorno");
+  const gratis = searchParams.get("gratis") === "1";
 
   useEffect(() => {
     async function fetchData() {
@@ -34,6 +36,12 @@ function Home() {
     fetchData();
   }, []);
 
+  // Qualunque filtro cambi → si riparte dai primi 12
+  useEffect(() => {
+    setLimit(LIMIT);
+  }, [categoria, giorno, gratis]);
+
+  // --- Da qui in poi possono esserci i return anticipati ---
   if (loading) return <Loader />;
   if (error) return <ErrorMessage message={error} />;
 
@@ -57,19 +65,25 @@ function Home() {
     { valore: 0, label: "Parvenze", sotto: "Solo veri degradi" },
   ];
 
-  // --- Filtro categoria (prima, così i giorni contano solo quella) ---
-  const perCategoria = categoria
-    ? events.filter((event) => event.category === categoria)
-    : events;
+  // Le categorie che hanno almeno un evento questa settimana
+  const categoriePresenti = [...new Set(settimana.map((e) => e.category))];
+
+  // Una funzione per tutti i filtri nell'URL: valore null = togli il filtro
+  function aggiornaFiltro(nome, valore) {
+    const nuovi = new URLSearchParams(searchParams); // tiene gli altri filtri
+    if (valore === null) nuovi.delete(nome);
+    else nuovi.set(nome, valore);
+    setSearchParams(nuovi);
+  }
 
   // Clic su un giorno: lo sceglie; clic sullo stesso giorno: lo toglie
-  function scegliGiorno(chiave) {
-    const nuovi = new URLSearchParams(searchParams); // tiene ?categoria
-    if (giorno === chiave) nuovi.delete("giorno");
-    else nuovi.set("giorno", chiave);
-    setSearchParams(nuovi);
-    setLimit(LIMIT); // si riparte dai primi 12
-  }
+  const scegliGiorno = (chiave) =>
+    aggiornaFiltro("giorno", giorno === chiave ? null : chiave);
+
+  // --- La catena dei filtri: categoria → gratis → (giorni contati qui) → giorno ---
+  const filtrati = settimana
+    .filter((e) => !categoria || e.category === categoria)
+    .filter((e) => !gratis || e.isFree);
 
   const giorni = Array.from({ length: 7 }, (_, i) => {
     const data = new Date();
@@ -78,16 +92,22 @@ function Home() {
     return {
       chiave,
       data,
-      conteggio: perCategoria.filter(
-        (e) => chiaveGiorno(e.startDate) === chiave,
-      ).length,
+      conteggio: filtrati.filter((e) => chiaveGiorno(e.startDate) === chiave)
+        .length,
     };
   });
 
-  // --- Eventi da mostrare ---
   const visibili = giorno
-    ? perCategoria.filter((event) => chiaveGiorno(event.startDate) === giorno)
-    : perCategoria;
+    ? filtrati.filter((e) => chiaveGiorno(e.startDate) === giorno)
+    : filtrati;
+
+  // Stile dei chip: attivo / non attivo
+  const chip = (attivo) =>
+    `cursor-pointer rounded-full px-4 py-1.5 text-xs font-bold uppercase tracking-wider transition-colors ${
+      attivo
+        ? "bg-primary text-white"
+        : "bg-primary/10 text-dark hover:bg-primary/20"
+    }`;
 
   return (
     <>
@@ -118,7 +138,8 @@ function Home() {
       </section>
 
       <div className="mx-auto max-w-7xl p-4">
-        <div className="mb-8 flex gap-2 overflow-x-auto pb-2">
+        {/* Giorni */}
+        <div className="mb-6 flex gap-2 overflow-x-auto pb-2">
           {giorni.map((g, i) => (
             <button
               key={g.chiave}
@@ -154,21 +175,46 @@ function Home() {
           ))}
         </div>
 
-        {categoria && (
-          <div className="mb-6 flex items-end justify-between gap-4">
-            <h2 className="font-display text-4xl uppercase">{categoria}</h2>
-            <Link
-              to="/"
-              className="text-xs font-bold uppercase tracking-wider hover:text-primary"
+        {/* 🆕 Filtri: categorie + gratis */}
+        <div className="mb-8 flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => aggiornaFiltro("categoria", null)}
+            aria-pressed={!categoria}
+            className={chip(!categoria)}
+          >
+            Tutti {!categoria && "✓"}
+          </button>
+          {categoriePresenti.map((c) => (
+            <button
+              key={c}
+              type="button"
+              onClick={() =>
+                aggiornaFiltro("categoria", categoria === c ? null : c)
+              }
+              aria-pressed={categoria === c}
+              className={chip(categoria === c)}
             >
-              ✕ Togli filtro
-            </Link>
-          </div>
-        )}
+              {c}
+            </button>
+          ))}
+          <button
+            type="button"
+            onClick={() => aggiornaFiltro("gratis", gratis ? null : "1")}
+            aria-pressed={gratis}
+            className={chip(gratis)}
+          >
+            🎟️ Gratis
+          </button>
+
+          <p className="ml-auto text-xs text-gray-600">
+            {visibili.length} eventi
+          </p>
+        </div>
 
         {visibili.length === 0 && (
           <p className="py-20 text-center text-gray-600">
-            Nessun evento in programma.
+            Nessun evento con questi filtri.
           </p>
         )}
 
