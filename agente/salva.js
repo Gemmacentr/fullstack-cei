@@ -1,7 +1,10 @@
 import "dotenv/config";
 import fs from "node:fs";
 import mongoose from "mongoose";
-
+if (!process.env.ORGANIZER_ID) {
+  console.error("❌ ORGANIZER_ID mancante nel .env");
+  process.exit(1);
+}
 process.env.TZ = "Europe/Rome"; // gli orari sono di Bologna, ovunque giri lo script
 
 const CATEGORIE = [
@@ -16,6 +19,15 @@ const CATEGORIE = [
   "altro",
 ];
 const STATO = process.argv.includes("--pubblica") ? "published" : "draft";
+
+// 🆕 "Locomotiv Club" / "LOCOMOTIV  club:" → "locomotiv club"
+const norm = (s = "") =>
+  s
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "") // via gli accenti
+    .replace(/[^a-z0-9]+/g, " ") // via punteggiatura e spazi doppi
+    .trim();
 
 // "22.00 - 02.00" → { inizio: [22,0], fine: [2,0] }  ·  "dalle 21.00" → { inizio: [21,0] }
 function leggiOrari(testo = "") {
@@ -37,9 +49,11 @@ function leggiPrezzo(testo = "") {
 }
 
 // Un evento di Gemini → un documento del tuo schema "events"
-function versoMongo(e) {
+// 🆕 riceve anche la mappa "locale → organizzatore"
+function versoMongo(e, organizzatoriPerLocale) {
   const { inizio, fine } = leggiOrari(e.orario ?? "");
-  if (!e.data || !inizio || !e.locale) return null;
+  const locale = e.locale?.replace(/:\s*$/, "").trim(); // 🆕 "Sonora:" → "Sonora"
+  if (!e.data || !inizio || !locale) return null;
 
   const [a, m, g] = e.data.split("-").map(Number);
   const startDate = new Date(a, m - 1, g, ...inizio);
@@ -65,11 +79,14 @@ function versoMongo(e) {
     category: CATEGORIE.includes(e.categoria) ? e.categoria : "altro",
     startDate,
     ...(endDate && { endDate }),
-    venue: e.locale,
+    venue: locale,
     ...(e.image && { image: e.image }),
-    address: `${e.locale}, Bologna`, // provvisorio: la locandina non ha l'indirizzo
+    address: `${locale}, Bologna`, // provvisorio: la locandina non ha l'indirizzo
     ...leggiPrezzo(e.prezzo ?? ""),
-    organizer: new mongoose.Types.ObjectId(process.env.ORGANIZER_ID),
+    // 🆕 il locale ha un account? → è suo. Altrimenti → Bologna Parvenza
+    organizer:
+      organizzatoriPerLocale.get(norm(locale)) ??
+      new mongoose.Types.ObjectId(process.env.ORGANIZER_ID),
     source: "agente-telegram",
   };
 }
@@ -78,19 +95,38 @@ const eventi = JSON.parse(fs.readFileSync("eventi.json", "utf8"));
 
 await mongoose.connect(process.env.MONGO_URL, { dbName: "bologna_parvenza" });
 console.log("✅ Connessa a:", mongoose.connection.name);
-const events = mongoose.connection.db.collection("events");
+const db = mongoose.connection.db;
+const events = db.collection("events");
+
+// 🆕 Mappa "nome del locale" → _id dell'organizzatore
+const organizzatori = await db
+  .collection("users")
+  .find({ role: "organizer" })
+  .toArray();
+const organizzatoriPerLocale = new Map();
+for (const u of organizzatori) {
+  for (const nome of [u.name, ...(u.venues ?? [])]) {
+    organizzatoriPerLocale.set(norm(nome), u._id);
+  }
+}
+console.log(
+  `👤 ${organizzatoriPerLocale.size} nomi di locali collegati a un organizzatore`,
+);
 
 let nuovi = 0,
-  giaPresenti = 0;
+  giaPresenti = 0,
+  assegnati = 0; // 🆕 quanti eventi sono andati a un organizzatore "vero"
 const scartati = [];
 
 for (const e of eventi) {
   if (e.data && e.data < new Date().toISOString().slice(0, 10)) continue;
-  const doc = versoMongo(e);
+  const doc = versoMongo(e, organizzatoriPerLocale); // 🆕 passo la mappa
   if (!doc) {
     scartati.push(`${e.locale} – ${e.titolo} (${e.orario ?? "senza orario"})`);
     continue;
   }
+  if (!doc.organizer.equals(process.env.ORGANIZER_ID)) assegnati++; // 🆕
+
   const ora = new Date();
   const res = await events.updateOne(
     { venue: doc.venue, startDate: doc.startDate, title: doc.title }, // chiave "unica"
@@ -108,4 +144,5 @@ await mongoose.disconnect();
 console.log(
   `✅ ${nuovi} nuovi · ♻️ ${giaPresenti} già presenti · ⚠️ ${scartati.length} scartati (${STATO})`,
 );
+console.log(`👤 ${assegnati} eventi assegnati all'organizzatore del locale`); // 🆕
 scartati.forEach((s) => console.log("   ⚠️", s));
